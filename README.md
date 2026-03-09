@@ -23,7 +23,7 @@ flowchart LR
 | API       | FastAPI (Python 3.11) | REST endpoints, request validation |
 | Cache     | Redis 7              | L1 in-memory cache (TTL-based) |
 | Database  | MongoDB 7            | Persistent metadata storage |
-| Queue     | Kafka 3.7 (KRaft)    | Async background collection |
+| Queue     | Kafka 4.2.0 (KRaft)    | Async background collection (Strimzi) |
 | HTTP Client | httpx              | Non-blocking metadata fetching |
 
 ## Quick Start
@@ -125,6 +125,7 @@ All settings are configurable via environment variables (see [`.env.example`](.e
 | `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` | Kafka broker address |
 | `KAFKA_TOPIC` | `metadata_collection` | Kafka topic for URL collection |
 | `REQUEST_TIMEOUT` | `15.0` | HTTP request timeout (seconds) |
+| `SSL_VERIFY` | `false` | Enable/disable SSL certificate verification |
 | `CACHE_TTL` | `3600` | Redis cache TTL (seconds) |
 | `LOG_LEVEL` | `INFO` | Application log level |
 
@@ -177,7 +178,7 @@ The test suite uses:
 | Decision | Rationale |
 |----------|-----------|
 | **Redis as L1 cache** | Sub-millisecond reads; MongoDB as durable L2. TTL prevents stale data. |
-| **Kafka (KRaft)** | Durable, decoupled async messaging without Zookeeper overhead. |
+| **Kafka (KRaft)** | Durable, decoupled async messaging (Strimzi Kafka 4.2.0) without Zookeeper overhead. |
 | **Upsert on POST** | Idempotent — re-collecting for a URL updates the existing record. |
 | **Unique index on `url`** | O(1) MongoDB lookups; prevents duplicate documents. |
 | **`aiokafka` + `redis.asyncio`** | Native async Python clients that fit FastAPI's event loop. |
